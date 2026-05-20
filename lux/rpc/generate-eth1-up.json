@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "method": "generate",
+  "params": {
+    "name": "eth1",
+    "ip": "10.0.0.1",
+    "status": "up"
+  },
+  "id": 2
+}

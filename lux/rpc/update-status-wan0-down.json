@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "method": "update_status",
+  "params": {
+    "name": "wan0",
+    "status": "down"
+  },
+  "id": 6
+}

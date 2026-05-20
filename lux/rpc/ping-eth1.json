@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "method": "ping",
+  "params": {
+    "ip": "10.0.0.1"
+  },
+  "id": 8
+}

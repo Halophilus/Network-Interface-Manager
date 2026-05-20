@@ -1,0 +1,144 @@
+[doc]
+Direct API integration test for Network Interface Manager.
+
+Exercises:
+- application startup
+- direct CRUD operations against network_interface_manager
+- alarm handler query
+- application shutdown and ETS backup
+- application restart and ETS restore
+[enddoc]
+
+[shell setup]
+    !mkdir -p ../priv
+    ?SH-PROMPT
+    !rm -f ../priv/backup_table.ets
+    ?SH-PROMPT
+
+[shell erl]
+    !erl -pa ../ebin
+    ?Eshell
+    ?1>
+
+    !application:start(network_manager_application).
+    ?Backup table file not present. Generating a new table in memory...
+    ?ok
+
+    !network_interface_manager:generate_interface(network_manager, "eth0", "192.168.1.1").
+    ?{ok,{interface,"eth0","192.168.1.1",unknown}}
+
+    !network_interface_manager:generate_interface(network_manager, "eth1", "255.255.255.0").
+    ?{ok,{interface,"eth1","255.255.255.0",unknown}}
+
+    !network_interface_manager:generate_interface(network_manager, "eth2", "0.0.0.0").
+    ?{ok,{interface,"eth2","0.0.0.0",unknown}}
+
+    !network_interface_manager:generate_interface_up(network_manager, "eth4", "192.168.1.212").
+    ?{ok,{interface,"eth4","192.168.1.212",up}}
+
+    !network_interface_manager:generate_interface_down(network_manager, "eth5", "123.231.123.231").
+    ?{ok,{interface,"eth5","123.231.123.231",down}}
+
+    !network_interface_manager:generate_interface(network_manager, "eth6", "192,168.1.1").
+    ?{error,{bad_ip,["192,168","1","1"]}}
+
+    !network_interface_manager:generate_interface(network_manager, "eth7", "192.168.1.1000").
+    ?{error,{bad_octet,1000}}
+
+    !network_interface_manager:generate_interface(network_manager, "eth8", "192.168.Hello.World").
+    ?{error,{badarg,["192","168","Hello","World"]}}
+
+    !network_interface_manager:generate_interface(network_manager, "eth5", "123.123.123.123").
+    ?{error,{already_exists,"eth5"}}
+
+    !network_interface_manager:print_interfaces(network_manager).
+    ?"eth0":
+    ?"eth5":
+    ?ok
+
+    !network_interface_manager:get_interface(network_manager, "eth5").
+    ?{ok,{interface,"eth5","123.231.123.231",down}}
+
+    !network_interface_manager:edit_ip(network_manager, "eth5", "0.111.222.0").
+    ?{ok,{interface,"eth5","0.111.222.0",down}}
+
+    !network_interface_manager:edit_ip(network_manager, "eth5", "hi.there.champ.!").
+    ?{error,{badarg,["hi","there","champ","!"]}}
+
+    !network_interface_manager:edit_ip(network_manager, "eth10", "192.168.1.1").
+    ?{error,{doesnt_exist,"eth10"}}
+
+    !network_interface_manager:set_up(network_manager, "eth5").
+    ?{ok,{interface,"eth5","0.111.222.0",up}}
+
+    !network_interface_manager:set_down(network_manager, "eth5").
+    ?{ok,{interface,"eth5","0.111.222.0",down}}
+
+    !network_interface_manager:set_unknown(network_manager, "eth5").
+    ?{ok,{interface,"eth5","0.111.222.0",unknown}}
+
+    !network_interface_manager:edit_name(network_manager, "eth5", "ethA").
+    ?{ok,{interface,"ethA","0.111.222.0",unknown}}
+
+    !network_interface_manager:edit_name(network_manager, "ethB", "ethC").
+    ?{error,doesnt_exist,"ethB"}
+
+    !network_interface_manager:get_interface(network_manager, "eth5").
+    ?{error,doesnt_exist,"eth5"}
+
+    !network_interface_manager:get_interface(network_manager, "ethA").
+    ?{ok,{interface,"ethA","0.111.222.0",unknown}}
+
+    !network_interface_manager:ping_ip(network_manager, "255.255.255.0").
+    ?ok
+
+    !network_interface_manager:ping_ip(network_manager, "123.231.123.231").
+    ?ok
+
+    !network_interface_manager:print_interfaces(network_manager).
+    ?"ethA":
+    ?ok
+
+    !network_interface_manager:delete_interface(network_manager, "ethA").
+    ?{ok,"ethA"}
+
+    !network_interface_manager:delete_interface(network_manager, "ethC").
+    ?{error,doesnt_exist,"ethC"}
+
+    !gen_event:call(alarm_manager, alarm_handler, {query}).
+    ?4
+
+    !network_interface_manager:print_interfaces(network_manager).
+    ?"eth4":
+    ?ok
+
+    !application:stop(network_manager_application).
+    ?Interfaces table successfully backed up
+    ?Backup created successfully.
+    ?ok
+
+    !application:start(network_manager_application).
+    ?File successfully converted to table
+    ?ok
+
+    !gen_event:call(alarm_manager, alarm_handler, {query}).
+    ?4
+
+    !network_interface_manager:get_interface(network_manager, "eth4").
+    ?{ok,{interface,"eth4","192.168.1.212",up}}
+
+    !network_interface_manager:print_interfaces(network_manager).
+    ?"eth0":
+    ?"eth4":
+    ?ok
+
+    !application:stop(network_manager_application).
+    ?Interfaces table successfully backed up
+    ?Backup created successfully.
+    ?ok
+
+    !init:stop().
+    ?SH-PROMPT
+
+[cleanup]
+    !rm -f ../priv/backup_table.ets

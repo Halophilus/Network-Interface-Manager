@@ -1,0 +1,102 @@
+[doc]
+JSON-RPC boundary integration test for Network Interface Manager.
+
+Exercises:
+- application startup
+- JSON-RPC request validation and dispatch
+- CRUD operations through rpc_receiver
+- ping and list handling
+- malformed and invalid JSON-RPC requests
+- application shutdown and ETS restore
+[enddoc]
+
+[shell setup]
+    !mkdir -p ../priv
+    ?SH-PROMPT
+    !rm -f ../priv/backup_table.ets
+    ?SH-PROMPT
+
+[shell erl]
+    !erl -pa ../ebin
+    ?Eshell
+    ?1>
+
+    !application:start(network_manager_application).
+    ?Backup table file not present. Generating a new table in memory...
+    ?ok
+
+    !Resp1 = rpc_receiver:handle_request("rpc/generate-eth0.json", network_manager), io:format("gen0=~p~n", [maps:get(<<"result">>, Resp1)]).
+    ?gen0={interface,"eth0","192.168.1.1",unknown}
+    ?ok
+
+    !Resp2 = rpc_receiver:handle_request("rpc/generate-eth1-up.json", network_manager), io:format("gen1=~p~n", [maps:get(<<"result">>, Resp2)]).
+    ?gen1={interface,"eth1","10.0.0.1",up}
+    ?ok
+
+    !Resp3 = rpc_receiver:handle_request("rpc/get-eth1.json", network_manager), io:format("get1=~p~n", [maps:get(<<"result">>, Resp3)]).
+    ?get1={interface,"eth1","10.0.0.1",up}
+    ?ok
+
+    !Resp4 = rpc_receiver:handle_request("rpc/update-ip-eth0.json", network_manager), io:format("upd_ip=~p~n", [maps:get(<<"result">>, Resp4)]).
+    ?upd_ip={interface,"eth0","192.168.1.99",unknown}
+    ?ok
+
+    !Resp5 = rpc_receiver:handle_request("rpc/update-name-eth0.json", network_manager), io:format("upd_name=~p~n", [maps:get(<<"result">>, Resp5)]).
+    ?upd_name={interface,"wan0","192.168.1.99",unknown}
+    ?ok
+
+    !Resp6 = rpc_receiver:handle_request("rpc/update-status-wan0-down.json", network_manager), io:format("upd_status=~p~n", [maps:get(<<"result">>, Resp6)]).
+    ?upd_status={interface,"wan0","192.168.1.99",down}
+    ?ok
+
+    !Resp7 = rpc_receiver:handle_request("rpc/list.json", network_manager), io:format("list=~p~n", [maps:get(<<"result">>, Resp7)]).
+    ?list=ok
+    ?ok
+
+    !Resp8 = rpc_receiver:handle_request("rpc/ping-eth1.json", network_manager), io:format("ping=~p~n", [maps:get(<<"result">>, Resp8)]).
+    ?ping=<<"accepted">>
+    ?ok
+
+    !Resp9 = rpc_receiver:handle_request("rpc/delete-eth1.json", network_manager), io:format("delete=~p~n", [maps:get(<<"result">>, Resp9)]).
+    ?delete="eth1"
+    ?ok
+
+    !Resp10 = rpc_receiver:handle_request("rpc/invalid-status.json", network_manager), Err10 = maps:get(<<"error">>, Resp10), io:format("invalid_status_code=~p~n", [maps:get(<<"code">>, Err10)]).
+    ?invalid_status_code=-32602
+    ?ok
+
+    !Resp11 = rpc_receiver:handle_request("rpc/unknown-method.json", network_manager), Err11 = maps:get(<<"error">>, Resp11), io:format("unknown_method_code=~p~n", [maps:get(<<"code">>, Err11)]).
+    ?unknown_method_code=-32601
+    ?ok
+
+    !Resp12 = rpc_receiver:handle_request("rpc/malformed.json", network_manager), Err12 = maps:get(<<"error">>, Resp12), io:format("malformed_code=~p~n", [maps:get(<<"code">>, Err12)]).
+    ?malformed_code=-32700
+    ?ok
+
+    !application:stop(network_manager_application).
+    ?Interfaces table successfully backed up
+    ?Backup created successfully.
+    ?ok
+
+    !application:start(network_manager_application).
+    ?File successfully converted to table
+    ?ok
+
+    !Resp13 = rpc_receiver:handle_request("rpc/get-wan0.json", network_manager), io:format("persist_wan0=~p~n", [maps:get(<<"result">>, Resp13)]).
+    ?persist_wan0={interface,"wan0","192.168.1.99",down}
+    ?ok
+
+    !Resp14 = rpc_receiver:handle_request("rpc/get-eth1.json", network_manager), io:format("persist_deleted=~p~n", [maps:get(<<"result">>, Resp14)]).
+    ?persist_deleted={error,doesnt_exist,"eth1"}
+    ?ok
+
+    !application:stop(network_manager_application).
+    ?Interfaces table successfully backed up
+    ?Backup created successfully.
+    ?ok
+
+    !init:stop().
+    ?SH-PROMPT
+
+[cleanup]
+    !rm -f ../priv/backup_table.ets

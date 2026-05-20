@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "method": "update_name",
+  "params": {
+    "old_name": "eth0",
+    "name": "wan0"
+  },
+  "id": 5
+}

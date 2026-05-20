@@ -1,0 +1,37 @@
+# Test interface generation
+# Update logging threshold to report "info" events
+logger:set_primary_config(level, info).
+network_interface_manager:generate_interface(network_manager, "eth0", "192.168.1.1").
+network_interface_manager:generate_interface(network_manager, "eth1", "255.255.255.0").
+network_interface_manager:generate_interface(network_manager, "eth2", "0.0.0.0").
+network_interface_manager:generate_interface_up(network_manager, "eth4", "192.168.1.212").
+network_interface_manager:generate_interface_down(network_manager, "eth5", "123.231.123.231").
+network_interface_manager:generate_interface(network_manager, "eth6", "192,168.1.1").
+network_interface_manager:generate_interface(network_manager, "eth7", "192.168.1.1000").
+network_interface_manager:generate_interface(network_manager, "eth8", "192.168.Hello.World"). 
+network_interface_manager:generate_interface(network_manager, "eth5", "123.123.123.123").
+network_interface_manager:print_interfaces(network_manager).
+network_interface_manager:get_interface(network_manager, "eth5");
+network_interface_manager:get_interface(network_manager, "eth5"). 
+network_interface_manager:edit_ip(network_manager, "eth5", "0.111.222.0").
+network_interface_manager:edit_ip(network_manager, "eth5", "hi.there.champ.!").
+network_interface_manager:edit_ip(network_manager, "eth10", "192.168.1.1").
+network_interface_manager:set_up(network_manager, "eth5").
+network_interface_manager:set_down(network_manager, "eth5").
+network_interface_manager:set_unknown(network_manager, "eth5").
+network_interface_manager:set_status(network_manager, "eth5", on_fire).
+network_interface_manager:edit_name(network_manager, "eth5", "ethA").
+network_interface_manager:edit_name(network_manager, "ethB", "ethC"). 
+network_interface_manager:get_interface(network_manager, "eth5"). 
+network_interface_manager:get_interface(network_manager, "ethA").
+network_interface_manager:ping_ip(network_manager, "255.255.255.0").
+network_interface_manager:ping_ip(network_manager, "123.231.123.231").
+network_interface_manager:print_interfaces(network_manager).
+network_interface_manager:delete_interface(network_manager, "ethA").
+network_interface_manager:delete_interface(network_manager, "ethC"). 
+gen_event:call(alarm_manager, alarm_handler, {query}).
+network_interface_manager:print_interfaces(network_manager). 
+application:stop(network_manager_application).
+application:start(network_manager_application). 
+gen_event:call(alarm_manager, alarm_handler, {query}).
+network_interface_manager:print_interfaces(network_manager).
